@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import {
   Dialog,
   DialogContent,
@@ -9,10 +9,11 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Copy, Check, Bookmark } from "lucide-react";
+import { Copy, Check, Bookmark, QrCode, Download } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { useQueryClient } from "@tanstack/react-query";
+import { QRCodeGenerator } from "@/components/qr-code-generator";
 
 interface ShareDialogProps {
   open: boolean;
@@ -40,6 +41,8 @@ export function ShareDialog({ open, onOpenChange, tableState }: ShareDialogProps
   const [isSaved, setIsSaved] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [remark, setRemark] = useState("");
+  const [showQR, setShowQR] = useState(false);
+  const qrRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -152,8 +155,27 @@ export function ShareDialog({ open, onOpenChange, tableState }: ShareDialogProps
       setCopied(false);
       setIsSaved(false);
       setRemark("");
+      setShowQR(false);
     }
     onOpenChange(newOpen);
+  };
+
+  const downloadQRCode = () => {
+    if (!qrRef.current) return;
+    
+    const canvas = qrRef.current.querySelector('canvas');
+    if (!canvas) return;
+    
+    const url = canvas.toDataURL('image/png');
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `qr-code-${shareId}.png`;
+    link.click();
+    
+    toast({
+      title: "Downloaded!",
+      description: "QR code saved as image.",
+    });
   };
 
   return (
@@ -216,6 +238,16 @@ export function ShareDialog({ open, onOpenChange, tableState }: ShareDialogProps
                   )}
                 </Button>
                 <Button
+                  onClick={() => setShowQR(!showQR)}
+                  size="sm"
+                  variant="outline"
+                  className="shrink-0 transition-all duration-300 hover:scale-110 active:scale-95"
+                  data-testid="button-toggle-qr"
+                  title={showQR ? "Hide QR Code" : "Show QR Code"}
+                >
+                  <QrCode className="h-4 w-4" />
+                </Button>
+                <Button
                   onClick={saveShareLink}
                   size="sm"
                   variant={isSaved ? "default" : "outline"}
@@ -231,6 +263,58 @@ export function ShareDialog({ open, onOpenChange, tableState }: ShareDialogProps
                   )}
                 </Button>
               </div>
+              
+              {/* QR Code Section with Animation */}
+              {showQR && (
+                <div 
+                  className="relative overflow-hidden rounded-xl bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-blue-950/30 dark:via-gray-900/50 dark:to-purple-950/30 p-6 border-2 border-blue-200/50 dark:border-blue-500/30 shadow-[0_8px_30px_rgb(0,0,0,0.12)] animate-in slide-in-from-top-4 duration-500"
+                  data-testid="qr-code-container"
+                >
+                  {/* Animated Background Gradient */}
+                  <div className="absolute inset-0 bg-gradient-to-tr from-blue-400/10 via-purple-400/10 to-pink-400/10 dark:from-blue-400/5 dark:via-purple-400/5 dark:to-pink-400/5 animate-pulse" />
+                  
+                  {/* Decorative Elements */}
+                  <div className="absolute top-0 left-0 w-20 h-20 bg-blue-500/20 rounded-full blur-3xl animate-pulse" />
+                  <div className="absolute bottom-0 right-0 w-20 h-20 bg-purple-500/20 rounded-full blur-3xl animate-pulse delay-700" />
+                  
+                  <div className="relative flex flex-col items-center space-y-4">
+                    {/* QR Code Canvas Container */}
+                    <div 
+                      ref={qrRef}
+                      className="relative p-4 bg-white dark:bg-gray-900 rounded-lg shadow-lg transform transition-all hover:scale-105 hover:rotate-1 animate-in zoom-in-50 duration-700"
+                      style={{
+                        boxShadow: '0 10px 40px rgba(59, 130, 246, 0.3), 0 0 0 1px rgba(59, 130, 246, 0.1)',
+                      }}
+                    >
+                      {/* QR Code using Canvas API */}
+                      <QRCodeGenerator value={shareUrl} size={200} />
+                      
+                      {/* Scan Animation Overlay */}
+                      <div className="absolute inset-0 pointer-events-none">
+                        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-blue-500 to-transparent animate-scan" />
+                      </div>
+                    </div>
+                    
+                    {/* Download Button */}
+                    <Button
+                      onClick={downloadQRCode}
+                      variant="outline"
+                      size="sm"
+                      className="w-full max-w-[200px] transition-all duration-300 hover:scale-105 active:scale-95 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border-blue-300 dark:border-blue-600 hover:border-blue-500 dark:hover:border-blue-400 hover:shadow-lg"
+                      data-testid="button-download-qr"
+                    >
+                      <Download className="h-4 w-4 mr-2" />
+                      Download QR Code
+                    </Button>
+                    
+                    {/* Info Text */}
+                    <p className="text-xs text-center text-gray-600 dark:text-gray-400 max-w-[250px] animate-in fade-in duration-1000 delay-300">
+                      Scan this QR code to quickly access the shared table view
+                    </p>
+                  </div>
+                </div>
+              )}
+              
               <div>
                 <label className="text-sm font-medium mb-2 block">
                   Remark (optional)

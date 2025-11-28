@@ -1287,42 +1287,42 @@ export function DataTable({
                                   key={column.id}
                                   className="p-4 align-middle [&:has([role=checkbox])]:pr-0 px-4 py-4 table-cell-10px text-center text-[13px] text-slate-700 dark:text-slate-200 font-semibold whitespace-nowrap"
                                   style={{
-                                    minWidth: "100px",
+                                    minWidth: "150px",
                                     ...(column.dataKey === "location" && {
-                                      minWidth: `${120 + 15}px`,
+                                      minWidth: "250px",
                                       fontSize: "10px",
                                     }),
                                     ...(column.dataKey === "delivery" && {
-                                      minWidth: "110px",
+                                      minWidth: "140px",
                                       fontSize: "10px",
                                       fontWeight: "normal",
                                     }),
                                     ...(column.dataKey === "id" && {
-                                      minWidth: "120px",
+                                      minWidth: "180px",
                                     }),
                                     ...(column.dataKey === "code" && {
-                                      minWidth: "100px",
-                                    }),
-                                    ...(column.dataKey === "route" && {
-                                      minWidth: "90px",
-                                    }),
-                                    ...(column.dataKey === "no" && {
-                                      minWidth: "70px",
-                                    }),
-                                    ...(column.dataKey === "kilometer" && {
-                                      minWidth: "80px",
-                                    }),
-                                    ...(column.dataKey === "tollPrice" && {
-                                      minWidth: "90px",
-                                    }),
-                                    ...(column.dataKey === "tngRoute" && {
-                                      minWidth: "90px",
-                                    }),
-                                    ...(column.dataKey === "images" && {
                                       minWidth: "120px",
                                     }),
-                                    ...(column.type === "currency" && !column.dataKey.match(/tollPrice|tngRoute/) && {
+                                    ...(column.dataKey === "route" && {
+                                      minWidth: "120px",
+                                    }),
+                                    ...(column.dataKey === "no" && {
                                       minWidth: "100px",
+                                    }),
+                                    ...(column.dataKey === "kilometer" && {
+                                      minWidth: "120px",
+                                    }),
+                                    ...(column.dataKey === "tollPrice" && {
+                                      minWidth: "120px",
+                                    }),
+                                    ...(column.dataKey === "tngRoute" && {
+                                      minWidth: "150px",
+                                    }),
+                                    ...(column.dataKey === "images" && {
+                                      minWidth: "150px",
+                                    }),
+                                    ...(column.type === "currency" && !column.dataKey.match(/tollPrice|tngRoute/) && {
+                                      minWidth: "130px",
                                     }),
                                   }}
                                   colSpan={
@@ -1778,7 +1778,7 @@ export function DataTable({
                     
                     // Jika total pages <= 5, show all pages (no arrows)
                     if (totalPages <= maxButtons) {
-                      const pages = [];
+                      const pages: number[] = [];
                       for (let i = 1; i <= totalPages; i++) {
                         pages.push(i);
                       }
@@ -1819,7 +1819,7 @@ export function DataTable({
                       endPage = currentPage + 1;
                     }
 
-                    const pages = [];
+                    const pages: number[] = [];
                     for (let i = startPage; i <= endPage; i++) {
                       pages.push(i);
                     }

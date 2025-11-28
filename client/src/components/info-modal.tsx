@@ -4,11 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Info, ListChecks, QrCode, ExternalLink, CheckCircle, Save, X, FileText, Loader2, FolderOpen } from "lucide-react";
+import { Info, ListChecks, QrCode, ExternalLink, CheckCircle, Save, X, FileText, Loader2, FolderOpen, Download } from "lucide-react";
 import { SiGooglemaps, SiWaze } from "react-icons/si";
 import { MiniMap } from "@/components/mini-map";
 import { SlidingDescription } from "@/components/sliding-description";
 import { EditableDescriptionList } from "@/components/editable-description-list";
+import { QRCodeGenerator } from "@/components/qr-code-generator";
 import QrScanner from "qr-scanner";
 
 interface InfoModalProps {
@@ -46,6 +47,7 @@ export function InfoModal({ info, rowId, code, route, location, latitude, longit
   const [showActionsMenu, setShowActionsMenu] = useState(false);
   const [qrScanning, setQrScanning] = useState(false);
   const [scanningDots, setScanningDots] = useState("");
+  const [showQRDisplay, setShowQRDisplay] = useState(false);
   
   // State for tracking edits
   const [originalData, setOriginalData] = useState({ info: "", qrCode: "", latitude: "", longitude: "", markerColor: "" });
@@ -393,6 +395,88 @@ export function InfoModal({ info, rowId, code, route, location, latitude, longit
                   isEditable={editMode}
                 />
               </div>
+            </div>
+          )}
+
+          {/* QR Code Display Section with Animation */}
+          {currentData.qrCode && (
+            <div className="bg-transparent backdrop-blur-sm rounded-xl p-4 space-y-3 shadow-sm">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 bg-purple-400 dark:bg-purple-300 rounded-full animate-pulse"></div>
+                  <h4 className="font-semibold text-purple-500 dark:text-purple-300" style={{fontSize: '10px'}}>📱 QR Code</h4>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowQRDisplay(!showQRDisplay)}
+                  className="h-6 px-2 text-xs hover:bg-purple-500/10"
+                >
+                  {showQRDisplay ? 'Hide' : 'Show'}
+                </Button>
+              </div>
+              
+              {showQRDisplay && (
+                <div 
+                  className="relative overflow-hidden rounded-xl bg-gradient-to-br from-purple-50 via-white to-pink-50 dark:from-purple-950/30 dark:via-gray-900/50 dark:to-pink-950/30 p-6 border-2 border-purple-200/50 dark:border-purple-500/30 shadow-[0_8px_30px_rgb(0,0,0,0.12)] animate-in slide-in-from-top-4 duration-500"
+                >
+                  {/* Animated Background Gradient */}
+                  <div className="absolute inset-0 bg-gradient-to-tr from-purple-400/10 via-pink-400/10 to-blue-400/10 dark:from-purple-400/5 dark:via-pink-400/5 dark:to-blue-400/5 animate-pulse" />
+                  
+                  {/* Decorative Elements */}
+                  <div className="absolute top-0 left-0 w-20 h-20 bg-purple-500/20 rounded-full blur-3xl animate-pulse" />
+                  <div className="absolute bottom-0 right-0 w-20 h-20 bg-pink-500/20 rounded-full blur-3xl animate-pulse" style={{animationDelay: '700ms'}} />
+                  
+                  <div className="relative flex flex-col items-center space-y-4">
+                    {/* QR Code Canvas Container */}
+                    <div 
+                      className="relative p-4 bg-white dark:bg-gray-900 rounded-lg shadow-lg transform transition-all duration-500 hover:scale-105 hover:rotate-1 animate-in zoom-in-50"
+                      style={{
+                        boxShadow: '0 10px 40px rgba(168, 85, 247, 0.3), 0 0 0 1px rgba(168, 85, 247, 0.1)',
+                        animationDuration: '700ms'
+                      }}
+                    >
+                      {/* QR Code Canvas */}
+                      <QRCodeGenerator value={currentData.qrCode || qrCode || `gh repo clone Faizzz7348/Routevm`} size={180} />
+                      
+                      {/* Scan Animation Overlay */}
+                      <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-lg">
+                        <div 
+                          className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-purple-500 to-transparent"
+                          style={{
+                            animation: 'scan 2s ease-in-out infinite'
+                          }}
+                        />
+                      </div>
+                    </div>
+                    
+                    {/* Download Button */}
+                    <Button
+                      onClick={() => {
+                        const canvas = document.querySelector('.qr-code-canvas') as HTMLCanvasElement;
+                        if (canvas) {
+                          const url = canvas.toDataURL('image/png');
+                          const link = document.createElement('a');
+                          link.href = url;
+                          link.download = `qr-code-${code || location || 'location'}.png`;
+                          link.click();
+                        }
+                      }}
+                      variant="outline"
+                      size="sm"
+                      className="w-full max-w-[180px] transition-all duration-300 hover:scale-105 active:scale-95 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border-purple-300 dark:border-purple-600 hover:border-purple-500 dark:hover:border-purple-400 hover:shadow-lg"
+                    >
+                      <Download className="h-4 w-4 mr-2" />
+                      Download QR Code
+                    </Button>
+                    
+                    {/* Info Text */}
+                    <p className="text-xs text-center text-gray-600 dark:text-gray-400 max-w-[250px] animate-in fade-in duration-1000" style={{animationDelay: '300ms'}}>
+                      Scan this QR code to quickly access location information
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
