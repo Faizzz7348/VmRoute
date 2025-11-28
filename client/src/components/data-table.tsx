@@ -1134,8 +1134,8 @@ export function DataTable({
       )}
       <div className="overflow-x-auto w-full">
         <DragDropContext onDragEnd={handleDragEnd}>
-          <Table className="min-w-full overflow-hidden">
-            <TableHeader className="premium-table-header sticky top-0 z-20">
+          <Table className="overflow-hidden">
+            <TableHeader className="premium-table-header sticky top-0 z-20 bg-gradient-to-b from-white/90 via-gray-50/80 to-transparent dark:from-black/95 dark:via-gray-900/80 dark:to-transparent backdrop-blur-xl border-b-2 border-gray-200/50 dark:border-white/10">
               <Droppable
                 droppableId="columns"
                 direction="horizontal"
@@ -1156,7 +1156,7 @@ export function DataTable({
                           <TableHead
                             ref={provided.innerRef}
                             {...provided.draggableProps}
-                            className="px-4 py-4 text-center table-header-footer-12px font-semibold tracking-wider sticky top-0 whitespace-nowrap transition-colors duration-300"
+                            className="px-4 py-4 text-center table-header-footer-12px font-semibold tracking-wider sticky top-0 whitespace-nowrap transition-colors duration-300 bg-gradient-to-b from-white/90 via-gray-50/80 to-transparent dark:from-black/95 dark:via-gray-900/80 dark:to-transparent backdrop-blur-xl border-b-2 border-gray-200/50 dark:border-white/10 text-slate-600 dark:text-slate-300"
                             style={{
                               textAlign: "center",
                               textDecoration: "normal",
@@ -1180,7 +1180,7 @@ export function DataTable({
                       </Draggable>
                     ))}
                     <TableHead
-                      className="px-4 py-4 text-center table-header-footer-12px font-bold tracking-wider sticky top-0 bg-gradient-to-b from-white/80 to-gray-50/70 dark:from-black/85 dark:to-gray-900/75 backdrop-blur-lg whitespace-nowrap border-b-2 border-blue-100 dark:border-blue-900/50 transition-colors duration-300"
+                      className="px-4 py-4 text-center table-header-footer-12px font-bold tracking-wider sticky top-0 whitespace-nowrap transition-colors duration-300 bg-gradient-to-b from-white/90 via-gray-50/80 to-transparent dark:from-black/95 dark:via-gray-900/80 dark:to-transparent backdrop-blur-xl border-b-2 border-gray-200/50 dark:border-white/10 text-slate-600 dark:text-slate-300"
                       style={{
                         textAlign: "center",
                         textDecoration: "normal",
